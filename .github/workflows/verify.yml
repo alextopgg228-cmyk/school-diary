@@ -1,0 +1,62 @@
+name: Проверка проекта
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build SchoolDiary.sln -c Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolDiary-WPF
+          path: desktop/bin/Release/net48/
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Поднять тестовый SQL Server
+        shell: bash
+        run: |
+          password="$(openssl rand -hex 18)Aa4!"
+          echo "::add-mask::$password"
+          docker run -d --name diary-sql -p 127.0.0.1:1433:1433 -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e "MSSQL_SA_PASSWORD=$password" mcr.microsoft.com/mssql/server:2022-latest
+          echo "ConnectionStrings__SchoolDiary=Server=127.0.0.1,1433;Database=SchoolDiaryDB;User ID=sa;Password=$password;Encrypt=True;TrustServerCertificate=True" >> "$GITHUB_ENV"
+          for attempt in {1..50}; do
+            if docker exec diary-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -Q 'SELECT 1' > /dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs diary-sql
+          exit 1
+      - name: Проверить сценарий приёмки
+        shell: bash
+        run: |
+          dotnet build server/SchoolDiary.Api.csproj -c Release
+          api=server/bin/Release/net10.0/SchoolDiary.Api.dll
+          dotnet "$api" --init --seed > "$RUNNER_TEMP/diary-demo-accounts.txt"
+          LocalHttp=true ASPNETCORE_URLS=http://localhost:5090 dotnet "$api" > "$RUNNER_TEMP/diary-api.log" 2>&1 &
+          diary_pid=$!
+          trap 'kill "$diary_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:5090/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/acceptance.mjs "$RUNNER_TEMP/diary-demo-accounts.txt" || { cat "$RUNNER_TEMP/diary-api.log"; exit 1; }

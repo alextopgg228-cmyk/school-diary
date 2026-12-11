@@ -1,0 +1,105 @@
+<Window x:Class="SchoolDiary.Desktop.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Школьный дневник · Рабочее место"
+ Width="1180" Height="765" MinWidth="830" MinHeight="570" WindowStartupLocation="CenterScreen"
+ FontFamily="Segoe UI" FontSize="14" Background="#F4F6F0" Foreground="{StaticResource Ink}">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="#153A31" Padding="24,16">
+      <DockPanel LastChildFill="True">
+        <Button x:Name="LogoutButton" DockPanel.Dock="Right" Content="Выйти" Visibility="Collapsed" Click="Logout_Click"/>
+        <TextBlock x:Name="ActorLabel" DockPanel.Dock="Right" Foreground="#E3F0DA" Margin="8,0,17,0" VerticalAlignment="Center"/>
+        <StackPanel>
+          <TextBlock Text="Школьный дневник" Foreground="White" FontSize="24" FontWeight="SemiBold"/>
+          <TextBlock Text="Рабочее место школы" Foreground="#CDE1D6" FontSize="13"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Border DockPanel.Dock="Bottom" Background="#E6EDE2" Padding="16,8">
+      <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    </Border>
+    <Grid x:Name="Screen" Margin="20">
+      <Border x:Name="LoginPanel" Background="White" BorderBrush="#D5DFD3" BorderThickness="1" CornerRadius="12"
+        Padding="28" Width="425" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel>
+          <TextBlock Text="Вход сотрудника" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,14"/>
+          <Label Content="_Адрес сервера" Target="{Binding ElementName=ServerAddress}"/>
+          <TextBox x:Name="ServerAddress" Text="http://localhost:5090"/>
+          <Label Content="_Логин" Target="{Binding ElementName=LoginName}"/>
+          <TextBox x:Name="LoginName" MaxLength="64"/>
+          <Label Content="_Пароль" Target="{Binding ElementName=LoginPassword}"/>
+          <PasswordBox x:Name="LoginPassword" MaxLength="128"/>
+          <Button Content="Войти" Style="{StaticResource Primary}" IsDefault="True" Margin="0,16,0,0" Click="Login_Click"/>
+        </StackPanel>
+      </Border>
+      <DockPanel x:Name="Desk" Visibility="Collapsed">
+        <Border x:Name="Scope" DockPanel.Dock="Top" Background="White" BorderBrush="#DAE4D7" BorderThickness="1"
+          CornerRadius="8" Padding="13" Margin="0,0,0,12">
+          <WrapPanel>
+            <Label Content="_Класс" Target="{Binding ElementName=ClassBox}"/>
+            <ComboBox x:Name="ClassBox" Width="130" SelectionChanged="Class_Changed"/>
+            <Label Content="_Предмет" Target="{Binding ElementName=SubjectBox}"/>
+            <ComboBox x:Name="SubjectBox" Width="185" SelectionChanged="Scope_Changed"/>
+          </WrapPanel>
+        </Border>
+        <TabControl x:Name="Tabs" SelectionChanged="Tabs_Changed" Padding="5">
+          <TabItem Header="Расписание">
+            <DockPanel Margin="10">
+              <WrapPanel DockPanel.Dock="Top" Margin="0,3,0,10">
+                <Button Content="Добавить урок" Style="{StaticResource Primary}" Click="AddLesson_Click"/>
+                <Button Content="Изменить" Click="EditLesson_Click"/>
+                <Button Content="Удалить" Click="DeleteLesson_Click"/>
+                <CheckBox x:Name="AllSubjects" Content="Все предметы" IsChecked="True" VerticalAlignment="Center" Margin="4,0,10,0"
+                  Checked="Scope_Changed" Unchecked="Scope_Changed"/>
+                <CheckBox x:Name="AllClasses" Content="Все классы" VerticalAlignment="Center" Margin="0,0,10,0"
+                  Checked="Scope_Changed" Unchecked="Scope_Changed"/>
+                <ComboBox x:Name="WeekdayBox" Width="135" SelectionChanged="Scope_Changed" AutomationProperties.Name="День недели"/>
+                <ComboBox x:Name="TeacherBox" Visibility="Collapsed" Width="170" SelectionChanged="Scope_Changed" AutomationProperties.Name="Учитель"/>
+              </WrapPanel>
+              <DataGrid x:Name="ScheduleGrid" MouseDoubleClick="EditLesson_Click"/>
+            </DockPanel>
+          </TabItem>
+          <TabItem Header="Текущие оценки">
+            <DockPanel Margin="10">
+              <WrapPanel DockPanel.Dock="Top" Margin="0,3,0,8">
+                <Label Content="С" Target="{Binding ElementName=FromDate}"/>
+                <DatePicker x:Name="FromDate" Width="120" Margin="0,0,7,0"/>
+                <Label Content="по" Target="{Binding ElementName=ToDate}"/>
+                <DatePicker x:Name="ToDate" Width="120" Margin="0,0,7,0"/>
+                <ComboBox x:Name="GradeTerm" Width="132" AutomationProperties.Name="Четверть"/>
+                <Button Content="Показать" Style="{StaticResource Primary}" Click="Refresh_Click"/>
+                <Label Content="Фамилия" Target="{Binding ElementName=SearchPupil}"/>
+                <TextBox x:Name="SearchPupil" Width="135" TextChanged="Search_Changed"/>
+              </WrapPanel>
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <Button Content="Изменить ячейку" Click="EditGrade_Click"/>
+                <Button Content="Экспорт CSV" Click="Export_Click"/>
+                <TextBlock Text="Двойной щелчок по ячейке открывает оценку и комментарий." VerticalAlignment="Center" Foreground="#52665B"/>
+              </StackPanel>
+              <DataGrid x:Name="GradeGrid" SelectionUnit="Cell" MouseDoubleClick="EditGrade_Click"/>
+            </DockPanel>
+          </TabItem>
+          <TabItem Header="Сводные оценки">
+            <DockPanel Margin="10">
+              <WrapPanel DockPanel.Dock="Top" Margin="0,3,0,10">
+                <ComboBox x:Name="FinalTerm" Width="160" SelectionChanged="Scope_Changed" AutomationProperties.Name="Итоговый период"/>
+                <Button Content="Утвердить оценку" Style="{StaticResource Primary}" Click="Approve_Click"/>
+                <Button Content="Экспорт CSV" Click="Export_Click"/>
+              </WrapPanel>
+              <DataGrid x:Name="FinalGrid" MouseDoubleClick="Approve_Click"/>
+            </DockPanel>
+          </TabItem>
+          <TabItem x:Name="AdminTab" Header="Справочники" Visibility="Collapsed">
+            <DockPanel Margin="10">
+              <WrapPanel DockPanel.Dock="Top" Margin="0,3,0,10">
+                <ComboBox x:Name="DirectoryBox" Width="220" SelectionChanged="Scope_Changed" AutomationProperties.Name="Справочник"/>
+                <Button Content="Добавить" Style="{StaticResource Primary}" Click="AddEntry_Click"/>
+                <Button Content="Изменить" Click="EditEntry_Click"/>
+                <Button Content="Удалить / отключить" Click="DeleteEntry_Click"/>
+              </WrapPanel>
+              <DataGrid x:Name="DirectoryGrid" MouseDoubleClick="EditEntry_Click"/>
+            </DockPanel>
+          </TabItem>
+        </TabControl>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>

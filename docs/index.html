@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a31">
+  <meta name="description" content="Учебный проект электронного дневника. Расписание, текущие и итоговые оценки.">
+  <title>Школьный дневник</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./config.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Перейти к содержанию</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Дневник">
+      <a class="brand" href="#schedule">
+        <span class="brand-icon" aria-hidden="true"><i></i></span>
+        <span>Школьный<br>дневник</span>
+      </a>
+      <nav class="navigation" aria-label="Разделы">
+        <a href="#schedule" data-page="schedule"><span class="icon calendar" aria-hidden="true"></span>Расписание</a>
+        <a href="#current" data-page="current"><span class="icon list" aria-hidden="true"></span>Текущие оценки</a>
+        <a href="#final" data-page="final"><span class="icon chart" aria-hidden="true"></span>Итоговые оценки</a>
+      </nav>
+      <div class="school">
+        <span class="school-city">СМОЛЕНСК</span>
+        <a href="https://shkola-darit-nadezhdu.gosuslugi.ru/" target="_blank" rel="noopener">Центр образования для детей с особыми образовательными потребностями <span aria-hidden="true">↗</span></a>
+        <small>Учебный проект</small>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="profile" id="profile"></div>
+      </header>
+      <main id="content" class="main" tabindex="-1">
+        <p class="loading" role="status">Загружаем дневник…</p>
+        <noscript>Для работы дневника включите JavaScript.</noscript>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
