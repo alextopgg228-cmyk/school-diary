@@ -51,9 +51,9 @@ static partial class Api
 
     static void MapAdmin(RouteGroupBuilder admin, Db db)
     {
-        admin.MapGet("/schema", (HttpContext http) => Read(db, http, "Admin", (sql, actor) =>
+        admin.MapGet("/schema", (HttpContext http, CancellationToken _) => Read(db, http, "Admin", (sql, actor) =>
             Task.FromResult(Directories.Select(d => new { d.Key, d.Name, d.Fields }))));
-        admin.MapGet("/lookups", (HttpContext http) => Read(db, http, "Admin", async (sql, actor) => new
+        admin.MapGet("/lookups", (HttpContext http, CancellationToken _) => Read(db, http, "Admin", async (sql, actor) => new
         {
             roles = await sql.Rows("SELECT Code Id,Name FROM Roles ORDER BY Id"),
             years = await sql.Rows("SELECT Id,Name FROM AcademicYears ORDER BY StartDate DESC"),

@@ -10,7 +10,9 @@ async function call(path,{method="GET", token, data, status=200}={}) {
   if (token) headers.Authorization = "Bearer "+token;
   if (data) headers["Content-Type"] = "application/json";
   const res = await fetch(root+"/api/"+path,{method,headers,body:data ? JSON.stringify(data):undefined});
-  const body = await res.json();
+  const text = await res.text();
+  assert(text,"Пустой ответ "+res.status+" для "+method+" "+path);
+  const body = JSON.parse(text);
   assert.equal(res.status,status,method+" "+path+" "+(body?.error || ""));
   return body;
 }

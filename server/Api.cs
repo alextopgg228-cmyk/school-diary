@@ -29,10 +29,10 @@ static partial class Api
             await db.Read(sql => sql.Exec("DELETE Sessions WHERE TokenHash=@token", ("token", token)));
             return Results.Ok(new { ok = true });
         });
-        auth.MapGet("/me", (HttpContext http) => db.Read(sql => Current(sql, http)));
+        auth.MapGet("/me", (HttpContext http, CancellationToken _) => db.Read(sql => Current(sql, http)));
 
         var students = app.MapGroup("/api/students");
-        students.MapGet("/my", (HttpContext http) => Read(db, http, "Student Parent", async (sql, actor) =>
+        students.MapGet("/my", (HttpContext http, CancellationToken _) => Read(db, http, "Student Parent", async (sql, actor) =>
             await sql.Rows(StudentInfo + """
                  WHERE u.IsActive=1 AND ((@role='Student' AND st.UserId=@user) OR (@role='Parent' AND EXISTS
                  (SELECT 1 FROM ParentStudent ps WHERE ps.ParentId=@user AND ps.StudentId=st.Id)))
@@ -86,7 +86,7 @@ static partial class Api
             }));
 
         var teacher = app.MapGroup("/api/teacher");
-        teacher.MapGet("/classes", (HttpContext http) => Staff(db, http, (sql, actor) => sql.Rows("""
+        teacher.MapGet("/classes", (HttpContext http, CancellationToken _) => Staff(db, http, (sql, actor) => sql.Rows("""
             SELECT DISTINCT ClassId Id,ClassName Name,AcademicYearId FROM vTeacherClasses
             WHERE @admin=1 OR UserId=@user ORDER BY Name
             """, ("admin", actor.Role == "Admin"), ("user", actor.Id))));
