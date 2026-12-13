@@ -14,9 +14,9 @@
 
 Для MonsterASP.NET настройка выглядит так.
 
-1. Создай сайт и базу MSSQL в одном дата-центре. Опубликуй содержимое `SchoolDiary-Hosting.zip` через развёртывание ZIP. [Создать MSSQL](https://help.monsterasp.net/databases/mssql/create-database), [опубликовать ZIP](https://help.monsterasp.net/websites/deploy/deploy-zip)
-2. Из корня репозитория запусти `powershell -NoProfile -File .\scripts\New-HostedDemo.ps1`. Скрипт создаст `hosted-demo/SchoolDiaryDB-hosted.sql` и `hosted-demo/ACCOUNTS.txt` с индивидуальными учебными паролями. Импортируй SQL в выбранную пустую базу. [Импорт SQL](https://help.monsterasp.net/databases/mssql/import-sql-script)
-3. Подключи API к базе через переменную окружения `ConnectionStrings__SchoolDiary` в панели хостинга. Используй строку подключения провайдера с шифрованием. Включи HTTPS для сайта и перезапусти приложение. [Переменные окружения](https://help.monsterasp.net/websites/configuration/environment-variables), [HTTPS](https://help.monsterasp.net/domains/https/lets-encrypt)
+1. Создай сайт и базу MSSQL в одном дата-центре. Опубликуй содержимое `SchoolDiary-Hosting.zip` через развёртывание ZIP. [Создать MSSQL](https://help.monsterasp.net/databases/mssql/create-database), [опубликовать ZIP](https://help.monsterasp.net/websites/deploy/zip-file)
+2. Из корня репозитория запусти `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\New-HostedDemo.ps1`. Скрипт создаст `hosted-demo/SchoolDiaryDB-hosted.sql` и `hosted-demo/ACCOUNTS.txt` с индивидуальными учебными паролями. Импортируй SQL в выбранную пустую базу. [Импорт SQL](https://help.monsterasp.net/databases/mssql/import-sql-file)
+3. Подключи API к базе через переменную окружения `ConnectionStrings__SchoolDiary` в панели хостинга. Используй строку подключения провайдера с шифрованием. Включи HTTPS и перенаправление HTTP на HTTPS для сайта и перезапусти приложение. [Переменные окружения](https://help.monsterasp.net/websites/configuration/environment-variables), [HTTPS](https://help.monsterasp.net/domains-https/https/lets-encrypt)
 4. Открой `/api/health` на HTTPS-адресе. Ответ `{"ready":1}` подтверждает подключение к MSSQL. Войди на сайт как `student`, в WPF как `teacher`. Передай другу HTTPS-адрес, ссылку на архив WPF и его учебные логины лично.
 
 На бесплатном тарифе приложение может запускаться после простоя, а HTTPS активирует поддержка. Неактивные сервисы могут быть переведены в архив. [Условия бесплатного тарифа](https://help.monsterasp.net/getting-started/first-steps/free-vs-premium)
