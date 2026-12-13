@@ -15,7 +15,7 @@ namespace SchoolDiary.Desktop
     internal sealed class DiaryClient
     {
         private readonly HttpClient http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
-        { Timeout = TimeSpan.FromSeconds(15) };
+        { Timeout = TimeSpan.FromSeconds(45) };
         private readonly JavaScriptSerializer json = new JavaScriptSerializer();
         private Uri root;
         public string Token { get; set; }

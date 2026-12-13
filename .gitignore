@@ -9,4 +9,5 @@
 *.p12
 appsettings.Local.json
 demo-credentials*
+hosted-demo/
 TestResults/

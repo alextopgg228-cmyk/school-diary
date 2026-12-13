@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -36,6 +37,12 @@ namespace SchoolDiary.Desktop
         {
             InitializeComponent();
             Language = System.Windows.Markup.XmlLanguage.GetLanguage("ru-RU");
+            var addressFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "server-url.txt");
+            if (File.Exists(addressFile))
+            {
+                try { ServerAddress.Text = File.ReadAllText(addressFile).Trim(); }
+                catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { }
+            }
             WeekdayBox.ItemsSource = WithFirst("Все дни", Days);
             WeekdayBox.SelectedIndex = 0;
             FromDate.SelectedDate = DateTime.Today.AddDays(-13);
